@@ -31,11 +31,13 @@ function load_config(): array {
         'DAILY_SCAN_LIMIT' => (int)(getenv('DAILY_SCAN_LIMIT') ?: 250),
         'ALLOWED_ORIGINS' => getenv('ALLOWED_ORIGINS') ?: 'https://matsolutions.gy,http://localhost,http://127.0.0.1',
     ];
-    $home = $_SERVER['HOME'] ?? dirname(__DIR__, 3);
+    $home = $_SERVER['HOME'] ?? getenv('HOME') ?: '';
     $candidates = [
-        $home . '/domains/private/anything.env',
+        dirname(__DIR__, 4) . '/private/anything.env',
+        dirname(__DIR__, 3) . '/private/anything.env',
         dirname(__DIR__, 2) . '/private/anything.env',
     ];
+    if ($home !== '') array_unshift($candidates, $home . '/domains/private/anything.env');
     foreach ($candidates as $path) {
         if (is_readable($path)) {
             $parsed = @parse_ini_file($path, false, INI_SCANNER_RAW);

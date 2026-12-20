@@ -93,9 +93,20 @@ if ($wikiJson) {
 }
 
 // Step 3: Optional cached Gemini Image Gen fallback (strictly capped daily)
-$home = $_SERVER['HOME'] ?? dirname(__DIR__, 3);
-$envPath = $home . '/domains/private/anything.env';
-$cfg = is_readable($envPath) ? (@parse_ini_file($envPath, false, INI_SCANNER_RAW) ?: []) : [];
+$home = $_SERVER['HOME'] ?? getenv('HOME') ?: '';
+$envCandidates = [
+    dirname(__DIR__, 4) . '/private/anything.env',
+    dirname(__DIR__, 3) . '/private/anything.env',
+    dirname(__DIR__, 2) . '/private/anything.env',
+];
+if ($home !== '') array_unshift($envCandidates, $home . '/domains/private/anything.env');
+$cfg = [];
+foreach ($envCandidates as $envPath) {
+    if (is_readable($envPath)) {
+        $cfg = @parse_ini_file($envPath, false, INI_SCANNER_RAW) ?: [];
+        break;
+    }
+}
 $apiKey = trim((string)($cfg['GEMINI_API_KEY'] ?? getenv('GEMINI_API_KEY') ?: ''), " \t\n\r\"'");
 $imgModel = trim((string)($cfg['GEMINI_IMAGE_MODEL'] ?? 'gemini-3.1-flash-lite-image'), " \t\n\r\"'");
 $dailyLimit = (int)($cfg['DAILY_IMAGEN_LIMIT'] ?? 20);
