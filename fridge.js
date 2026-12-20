@@ -2,8 +2,8 @@
 //   1 · Snap  — add 1–4 photos (or one-tap sample fridge), optional mood + Fast/Chef planner
 //   2 · Scan  — kinetic Vision → Ledger → Meals rail calling POST ./api/scan.php (sample fallback)
 //   3 · Pick & cook — editable ingredient chips, swipeable meal cards, recipe sheet with live timers
-import { SAMPLE_FRIDGE, planLocalMeals } from './fridge-demo.js';
-import { $, $$, el, icon, mood, photoFrame, cardBody, createDeck, openSheet, closeSheet, onSheetClose, isOpen, topSheet, showToast, safeSrc, wait } from './ui.js';
+import { SAMPLE_FRIDGE, planLocalMeals } from './fridge-demo.js?v=3.1';
+import { $, $$, el, icon, mood, photoFrame, cardBody, createDeck, openSheet, closeSheet, onSheetClose, isOpen, topSheet, showToast, safeSrc, wait } from './ui.js?v=3.1';
 
 const MAX_PHOTOS = 4;
 const MAX_EDGE = 960;

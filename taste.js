@@ -1,6 +1,6 @@
 // Client-side taste-vector learning for Swipe mode. Every Nah / Yes nudges
 // flavour weights; the remaining deck is re-ranked by dot product.
-import { FLAVOR_DIMS } from './dishes.js';
+import { FLAVOR_DIMS } from './dishes.js?v=3.1';
 
 const KEY = 'mat_anything_taste_v2';
 const NAH_RATE = 0.42;

@@ -1,8 +1,8 @@
 // The big win. Every time dinner is settled (swipe Yes, fridge lock, kitchen-bot pick, couple match, wheel),
 // a circle wipes out from the button, a Bordeaux Dinner Pass rises, the "Dinner locked" stamp slams down,
 // light sweeps the card and Bordeaux / apricot / emerald confetti flutters down.
-import { $, $$, el, photoFrame, buzz, reduced, showToast, closeAllSheets } from './ui.js';
-import { renderScorecard } from './scorecard.js';
+import { $, $$, el, photoFrame, buzz, reduced, showToast, closeAllSheets } from './ui.js?v=3.1';
+import { renderScorecard } from './scorecard.js?v=3.1';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const MODE_LABEL = {

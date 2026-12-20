@@ -1,7 +1,7 @@
 // Shareable Dinner Pass PNG, drawn locally with Canvas2D (no network, no libraries).
 // Same look as the on-screen pass: grainy deep Bordeaux, a Sunlit Apricot disc, the dish photo,
 // a tilted white "Dinner locked" stamp, rejection count and date.
-import { DIM_LABELS } from './taste.js';
+import { DIM_LABELS } from './taste.js?v=3.1';
 
 const W = 1080;
 const H = 1350;

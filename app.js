@@ -1,15 +1,15 @@
 // Anything. v3 — wiring for the Surplus-style shell: floating obsidian spotlight dock, Dot's swipeable
 // hero deck on Home, the swipe deck with live taste learning, couple match (#m=…), the wheel, the
 // fridge sheet, the kitchen bot sheet and the Dinner Pass celebration. Zero innerHTML anywhere.
-import { DISHES, REJECTION_STATUSES, FLAVOR_DIMS } from './dishes.js';
+import { DISHES, REJECTION_STATUSES, FLAVOR_DIMS } from './dishes.js?v=3.1';
 import {
   $, $$, el, icon, fillFaces, face, mood, photoFrame, cardBody, createDeck,
   openSheet, closeSheet, topSheet, onSheetClose, bindSheetChrome, showToast, shuffle, reduced, buzz
-} from './ui.js';
-import { loadTaste, saveTaste, resetTaste, learn, rerank, explain, topLeanings, dislikedDims, DIM_LABELS } from './taste.js';
-import { initFridge } from './fridge.js';
-import { initBot } from './bot.js';
-import { initParty } from './party.js';
+} from './ui.js?v=3.1';
+import { loadTaste, saveTaste, resetTaste, learn, rerank, explain, topLeanings, dislikedDims, DIM_LABELS } from './taste.js?v=3.1';
+import { initFridge } from './fridge.js?v=3.1';
+import { initBot } from './bot.js?v=3.1';
+import { initParty } from './party.js?v=3.1';
 
 const STORAGE_KEY = 'mat_anything_custom_dishes_v1';
 const THEME_KEY = 'mat-anything-theme';
@@ -499,7 +499,7 @@ const NOTES = [
   {
     title: 'Fridge to feast',
     lines: ['Snap your fridge.', 'I’ll plan six meals from', 'what you already have.'],
-    avatarSrc: ['./assets/fridge/sample-1.jpg', './assets/dishes/r_friedrice.jpg', './assets/dishes/r_omelette.jpg'],
+    avatarSrc: ['./assets/fridge/sample-1.jpg', './assets/dishes/r_friedrice.jpg?v=3.1', './assets/dishes/r_omelette.jpg?v=3.1'],
     meta: '3 steps',
     act: { label: 'Scan fridge', icon: 'i-camera', run: () => fridge.open() }
   },

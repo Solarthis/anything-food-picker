@@ -3,9 +3,9 @@
 // pocket recipe brain on the phone so the chat is never broken.
 // Contract: request { message, ingredients[], rejections, dislikedTags[], history[{role,text}] }
 //           response { ok, refused, reply, dishes[{ name, cookTime, why }] } | { ok:false, error, code }
-import { $, el, icon, face, mood, photoFrame, openSheet, wait } from './ui.js';
-import { DISHES } from './dishes.js';
-import { RECIPES, SAMPLE_FRIDGE, planLocalMeals } from './fridge-demo.js';
+import { $, el, icon, face, mood, photoFrame, openSheet, wait } from './ui.js?v=3.1';
+import { DISHES } from './dishes.js?v=3.1';
+import { RECIPES, SAMPLE_FRIDGE, planLocalMeals } from './fridge-demo.js?v=3.1';
 
 const TIMEOUT_MS = 22000;
 const MAX_LEN = 260;
