@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Anything. — The Couple’s Food Decider | MAT Solutions</title>
+  <meta name="description" content="She said “anything.” 37 rejections later, we built the real open-source couple’s food decider. Swipe solo, blind-match with your partner, or spin the Surprise Me wheel — zero sign-up, zero tracking.">
+  <meta property="og:title" content="Anything. — The Couple’s Food Decider">
+  <meta property="og:description" content="“What you want to eat?” “Anything.” Swipe solo, blind-match with your partner, or spin Surprise Me. Free & open source by MAT Solutions.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://matsolutions.gy/anything/">
+  <meta name="theme-color" content="#7B162E">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <a class="brand-mark" href="https://matsolutions.gy/" target="_blank" rel="noopener noreferrer" aria-label="MAT Solutions Home">M.</a>
+        <div class="brand-titles">
+          <h1>Anything<em>.</em></h1>
+          <p class="subtitle">Couple’s food decider</p>
+        </div>
+      </div>
+
+      <div class="rejection-badge" id="rejection-badge" aria-live="polite" title="Total rejections this session">
+        <span class="rej-label">REJECTED</span>
+        <span class="rej-count" id="rejection-count">0</span>
+      </div>
+    </header>
+
+    <!-- Partner Challenge Banner (shown only when opened via a #m=... partner match link) -->
+    <section id="partner-banner" class="partner-banner hidden" aria-live="polite">
+      <div class="partner-banner-copy">
+        <span class="partner-eyebrow">2-PLAYER BLIND MATCH</span>
+        <strong id="partner-banner-title">Your partner already swiped secretly.</strong>
+        <p id="partner-banner-sub">Swipe through without seeing their picks — we’ll reveal what you BOTH want.</p>
+      </div>
+      <button type="button" id="exit-partner-btn" class="ghost-xs">Exit</button>
+    </section>
+
+    <!-- Mode Switcher -->
+    <nav class="mode-tabs" role="tablist" aria-label="Picker modes">
+      <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="swipe">Swipe</button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="couple">Couple Match</button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="wheel">Surprise Me</button>
+    </nav>
+
+    <!-- Category Filter Strip -->
+    <div class="filter-row" id="filter-row">
+      <div class="filter-chips" role="group" aria-label="Food category">
+        <button type="button" class="chip active" data-cat="all">All Mix</button>
+        <button type="button" class="chip" data-cat="guyanese">Guyanese</button>
+        <button type="button" class="chip" data-cat="quick">Quick Bites</button>
+        <button type="button" class="chip" data-cat="datenight">Date Night</button>
+      </div>
+      <button type="button" class="chip chip-add" id="open-add-btn">+ Add Dish</button>
+    </div>
+
+    <!-- MODE 1: SWIPE ("SHE SAID ANYTHING") -->
+    <main id="view-swipe" class="view active">
+      <div class="deck-stage" id="deck-stage">
+        <div class="card-stack" id="card-stack" aria-live="polite"></div>
+      </div>
+
+      <div class="action-dock" id="swipe-dock">
+        <button type="button" class="dock-btn dock-undo" id="btn-undo" aria-label="Undo last swipe" title="Undo (Z)" disabled>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button type="button" class="dock-btn dock-nope" id="btn-nope" aria-label="Reject dish (Left Arrow)">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <span>Nah</span>
+        </button>
+        <button type="button" class="dock-btn dock-yes" id="btn-yes" aria-label="Pick this dish (Right Arrow)">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Yes!</span>
+        </button>
+      </div>
+
+      <p class="status-ticker" id="status-ticker" aria-live="polite">She said “anything.” Let’s test that theory.</p>
+    </main>
+
+    <!-- MODE 2: COUPLE MATCH (ZERO-SERVER BLIND MATCH VIA HASH LINK) -->
+    <section id="view-couple" class="view hidden" aria-label="Couple Match Mode">
+      <div class="couple-card" id="couple-setup">
+        <span class="eyebrow">ZERO-SERVER BLIND MATCH</span>
+        <h2>Both swipe secretly. Only mutual picks show.</h2>
+        <p class="couple-lead">Pick your round, swipe privately on your phone, and send one link on WhatsApp. Nothing is stored on any server — your picks live right inside the link.</p>
+
+        <div class="field-group">
+          <label for="partner-name-input">Your name (optional)</label>
+          <input id="partner-name-input" type="text" maxlength="24" placeholder="e.g. Mike" autocomplete="off">
+        </div>
+
+        <div class="field-group">
+          <label>Round length</label>
+          <div class="seg-row" id="round-size-group">
+            <button type="button" class="seg-btn active" data-size="10">10 dishes</button>
+            <button type="button" class="seg-btn" data-size="16">16 dishes</button>
+            <button type="button" class="seg-btn" data-size="24">24 dishes</button>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn full-btn" id="start-couple-btn">Start My Secret Round</button>
+      </div>
+
+      <div class="couple-card hidden" id="couple-share">
+        <span class="eyebrow emerald">ROUND COMPLETE</span>
+        <h2 id="couple-share-title">You approved 5 dishes.</h2>
+        <p class="couple-lead">Send this link to your partner. They won’t see what you picked until they finish swiping.</p>
+
+        <div class="share-link-box">
+          <input id="couple-link-output" type="text" readonly aria-label="Couple match link">
+          <button type="button" class="copy-inline-btn" id="copy-couple-link">Copy</button>
+        </div>
+
+        <div class="cta-stack">
+          <a id="wa-couple-link" class="primary-btn wa-btn full-btn" href="#" target="_blank" rel="noopener noreferrer">Send Challenge on WhatsApp</a>
+          <button type="button" class="secondary-btn full-btn" id="reset-couple-btn">Start a New Round</button>
+        </div>
+      </div>
+
+      <div class="couple-card hidden" id="couple-results">
+        <span class="eyebrow emerald" id="couple-res-eyebrow">MUTUAL MATCHES</span>
+        <h2 id="couple-res-title">You two actually agreed!</h2>
+        <p class="couple-lead" id="couple-res-sub"></p>
+        <div class="match-list" id="couple-match-list"></div>
+        <div class="cta-stack">
+          <button type="button" class="primary-btn full-btn hidden" id="tiebreak-spin-btn">Tie-Break on Surprise Me Wheel</button>
+          <button type="button" class="secondary-btn full-btn" id="new-couple-from-res">Play Another Round</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: SURPRISE ME WHEEL -->
+    <section id="view-wheel" class="view hidden" aria-label="Surprise Me Wheel">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <canvas id="wheel-canvas" width="680" height="680"></canvas>
+      </div>
+      <div class="wheel-controls">
+        <button type="button" class="primary-btn full-btn" id="spin-wheel-btn">Spin “Surprise Me”</button>
+        <p class="wheel-hint" id="wheel-hint">When she says “me nah know, surprise me nah” — let physics decide.</p>
+      </div>
+    </section>
+
+    <!-- Clean Open-Source Footer -->
+    <footer class="footer">
+      <p class="footer-trust">100% client-side · Zero API keys · Zero tracking</p>
+      <p class="footer-links">
+        Built by <a href="https://matsolutions.gy/" target="_blank" rel="noopener noreferrer">MAT Solutions</a> 🇬🇾 ·
+        <a href="https://github.com/Solarthis/anything-food-picker" target="_blank" rel="noopener noreferrer">Open Source (MIT)</a> ·
+        <a href="https://wa.me/5927103958?text=Hi%20MAT%20Solutions%2C%20I%20tried%20the%20Anything%20food%20app!" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Winner Celebration Modal -->
+  <div class="modal-backdrop hidden" id="winner-modal" role="dialog" aria-modal="true" aria-labelledby="winner-title">
+    <div class="modal-card winner-card">
+      <span class="eyebrow emerald" id="winner-eyebrow">DINNER IS SETTLED</span>
+      <div class="winner-icon-wrap" id="winner-icon-wrap"></div>
+      <h2 id="winner-title">Fried Chicken &amp; Chips</h2>
+      <p class="winner-vibe" id="winner-vibe"></p>
+      <div class="winner-stat-pill" id="winner-stat">Decided after 0 rejections</div>
+
+      <div class="cta-stack">
+        <a id="winner-maps-link" class="primary-btn full-btn" href="#" target="_blank" rel="noopener noreferrer">Find Nearby on Google Maps</a>
+        <a id="winner-wa-link" class="secondary-btn wa-outline full-btn" href="#" target="_blank" rel="noopener noreferrer">Send Verdict on WhatsApp</a>
+        <div class="winner-sub-actions">
+          <button type="button" class="ghost-btn" id="winner-veto-btn">Actually, Nah (Veto)</button>
+          <button type="button" class="ghost-btn" id="winner-close-btn">Keep Swiping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Dish Modal -->
+  <div class="modal-backdrop hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="add-modal-title">Add your local spot or dish</h2>
+        <button type="button" class="close-x" id="close-add-btn" aria-label="Close">×</button>
+      </div>
+      <form id="add-dish-form">
+        <div class="field-group">
+          <label for="custom-name">Dish or Restaurant</label>
+          <input id="custom-name" type="text" maxlength="44" required placeholder="e.g. Royal Castle, New Thriving, Church’s">
+        </div>
+        <div class="field-group">
+          <label for="custom-vibe">Short note (optional)</label>
+          <input id="custom-vibe" type="text" maxlength="80" placeholder="e.g. Spicy chicken & biscuit, zero debate">
+        </div>
+        <div class="field-group">
+          <label for="custom-cat">Category</label>
+          <select id="custom-cat">
+            <option value="guyanese">Guyanese Classic</option>
+            <option value="quick">Quick &amp; Comfort</option>
+            <option value="datenight">Date Night</option>
+          </select>
+        </div>
+        <button type="submit" class="primary-btn full-btn">Add to Deck</button>
+      </form>
+      <div id="custom-list-wrap" class="custom-list-wrap hidden">
+        <p class="custom-list-head">Your saved dishes (stored only on this device)</p>
+        <ul id="custom-list" class="custom-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Milestone Toast (e.g., 37 Rejections!) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
