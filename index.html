@@ -1,223 +1,572 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'self';">
-  <title>Anything. — The Couple’s Food Decider | MAT Solutions</title>
-  <meta name="description" content="She said “anything.” 37 rejections later, we built the real open-source couple’s food decider. Swipe solo, blind-match with your partner, or spin the Surprise Me wheel — zero sign-up, zero tracking.">
-  <meta property="og:title" content="Anything. — The Couple’s Food Decider">
-  <meta property="og:description" content="“What you want to eat?” “Anything.” Swipe solo, blind-match with your partner, or spin Surprise Me. Free & open source by MAT Solutions.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
+  <title>Anything. — Dinner, settled</title>
+  <meta name="description" content="Snap your fridge, swipe, or ask the kitchen bot. Dinner settled in three taps. Free, open source, no sign-up. By MAT Solutions.">
+  <meta property="og:title" content="Anything. — She said “anything.”">
+  <meta property="og:description" content="Snap your fridge, swipe, blind-match with your partner or ask the kitchen bot. Dinner settled in three taps.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://matsolutions.gy/anything/">
-  <meta name="theme-color" content="#7B162E">
+  <meta name="theme-color" content="#F6F4F1">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="modulepreload" href="./ui.js">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-lockup">
-        <a class="brand-mark" href="https://matsolutions.gy/" target="_blank" rel="noopener noreferrer" aria-label="MAT Solutions Home">M.</a>
-        <div class="brand-titles">
-          <h1>Anything<em>.</em></h1>
-          <p class="subtitle">Couple’s food decider</p>
+<!-- Dot, the kitchen bot: a Bordeaux disc with an apricot halo and two pill eyes that follow your pointer. Cloned by ui.js. -->
+<template id="t-face">
+  <svg class="fsvg" viewBox="0 0 48 48" aria-hidden="true">
+    <circle class="f-halo" cx="24" cy="24" r="23.2" fill="none" stroke-width="1.6"/>
+    <circle class="f-disc" cx="24" cy="24" r="21"/>
+    <circle class="f-shine" cx="24" cy="24" r="19.4" fill="none" stroke-width="1.4"/>
+    <g class="f-look"><g class="f-blink">
+      <rect class="f-eye" x="15.5" y="16" width="6.4" height="14" rx="3.2" transform="rotate(-20 18.7 23)"/>
+      <rect class="f-eye" x="27" y="13.5" width="6.4" height="14" rx="3.2" transform="rotate(-20 30.2 20.5)"/>
+    </g></g>
+  </svg>
+</template>
+
+<svg class="sprite" aria-hidden="true">
+  <!-- Material Icons (Apache 2.0) plus the WhatsApp glyph. -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+  <symbol id="i-swipe" viewBox="0 0 24 24"><path fill="currentColor" d="M2.53 19.65l1.34.56v-9.03l-2.43 5.86c-.41 1.02.08 2.19 1.09 2.61zm19.5-3.7L17.07 3.98c-.31-.75-1.04-1.21-1.81-1.23-.26 0-.53.04-.79.15L7.1 5.95c-.75.31-1.21 1.03-1.23 1.8-.01.27.04.54.15.8l4.96 11.97c.31.76 1.05 1.22 1.83 1.23.26 0 .52-.05.77-.15l7.36-3.05c1.02-.42 1.51-1.59 1.09-2.6zM7.88 8.75c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-2 11c0 1.1.9 2 2 2h1.45l-3.45-8.34v6.34z"/></symbol>
+  <symbol id="i-match" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><circle fill="currentColor" cx="12" cy="12" r="3.2"/><path fill="currentColor" d="M9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="currentColor" d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill="currentColor" d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path fill="currentColor" d="M20 15.31 23.31 12 20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69zM12 18V6c3.31 0 6 2.69 6 6s-2.69 6-6 6z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path fill="currentColor" d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2v11h3v9l7-12h-4l4-8z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path fill="currentColor" d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path fill="currentColor" d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></symbol>
+  <!-- Stroke icons for the spotlight dock and pill chips (drawn for this app). -->
+  <symbol id="n-home" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.1A1.6 1.6 0 0 1 3.5 19z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.6 20.6v-6.1h4.8v6.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="n-heart" viewBox="0 0 24 24"><path d="M12 20.3s-8.3-4.9-8.3-10.9A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.3 2.8c0 6-8.3 10.9-8.3 10.9z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="n-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.9v8.2M7.9 12h8.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="n-users" viewBox="0 0 24 24"><circle cx="9.2" cy="8.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.2 20c.4-3.6 2.9-5.6 6-5.6s5.6 2 6 5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M15.4 4.9a3.4 3.4 0 0 1 0 6.6M17.6 14.7c1.9.7 3 2.4 3.2 5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="n-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3.2v6.5M12 14.3v6.5M3.2 12h6.5M14.3 12h6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="n-lock" viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.3 10.4V7.8a3.7 3.7 0 0 1 7.4 0v2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="15.4" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="n-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.6V12l2.9 1.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="n-camera" viewBox="0 0 24 24"><path d="M4.6 7.6h3l1.6-2.4h5.6l1.6 2.4h3a1.6 1.6 0 0 1 1.6 1.6v9a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18.2v-9a1.6 1.6 0 0 1 1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="n-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 3.6 2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="views" id="views">
+
+    <!-- HOME -->
+    <section class="view on" id="v-home" data-view="home" aria-labelledby="home-title">
+      <header class="top">
+        <div class="top-l">
+          <p class="eyebrow" id="home-date">Tonight</p>
+          <h1 class="hero" id="home-title">What’s for dinner?</h1>
         </div>
-      </div>
-
-      <div class="rejection-badge" id="rejection-badge" aria-live="polite" title="Total rejections this session">
-        <span class="rej-label">REJECTED</span>
-        <span class="rej-count" id="rejection-count">0</span>
-      </div>
-    </header>
-
-    <!-- Partner Challenge Banner (shown only when opened via a #m=... partner match link) -->
-    <section id="partner-banner" class="partner-banner hidden" aria-live="polite">
-      <div class="partner-banner-copy">
-        <span class="partner-eyebrow">2-PLAYER BLIND MATCH</span>
-        <strong id="partner-banner-title">Your partner already swiped secretly.</strong>
-        <p id="partner-banner-sub">Swipe through without seeing their picks — we’ll reveal what you BOTH want.</p>
-      </div>
-      <button type="button" id="exit-partner-btn" class="ghost-xs">Exit</button>
-    </section>
-
-    <!-- Mode Switcher -->
-    <nav class="mode-tabs" role="tablist" aria-label="Picker modes">
-      <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="swipe">Swipe</button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="couple">Couple Match</button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="wheel">Surprise Me</button>
-    </nav>
-
-    <!-- Category Filter Strip -->
-    <div class="filter-row" id="filter-row">
-      <div class="filter-chips" role="group" aria-label="Food category">
-        <button type="button" class="chip active" data-cat="all">All</button>
-        <button type="button" class="chip" data-cat="guyanese">Guyanese</button>
-        <button type="button" class="chip" data-cat="quick">Quick</button>
-        <button type="button" class="chip" data-cat="datenight">Date Night</button>
-      </div>
-      <button type="button" class="chip chip-add" id="open-add-btn">+ Add</button>
-    </div>
-
-    <!-- MODE 1: SWIPE ("SHE SAID ANYTHING") -->
-    <main id="view-swipe" class="view active">
-      <div class="deck-stage" id="deck-stage">
-        <div class="card-stack" id="card-stack" aria-live="polite"></div>
-      </div>
-
-      <div class="action-dock" id="swipe-dock">
-        <button type="button" class="dock-btn dock-undo" id="btn-undo" aria-label="Undo last swipe" title="Undo (Z)" disabled>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-        </button>
-        <button type="button" class="dock-btn dock-nope" id="btn-nope" aria-label="Reject dish (Left Arrow)">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          <span>Nah</span>
-        </button>
-        <button type="button" class="dock-btn dock-yes" id="btn-yes" aria-label="Pick this dish (Right Arrow)">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          <span>Yes!</span>
-        </button>
-      </div>
-
-      <p class="status-ticker" id="status-ticker" aria-live="polite">She said “anything.” Let’s test that theory.</p>
-    </main>
-
-    <!-- MODE 2: COUPLE MATCH (ZERO-SERVER BLIND MATCH VIA HASH LINK) -->
-    <section id="view-couple" class="view hidden" aria-label="Couple Match Mode">
-      <div class="couple-card" id="couple-setup">
-        <span class="eyebrow">ZERO-SERVER BLIND MATCH</span>
-        <h2>Both swipe secretly. Only mutual picks show.</h2>
-        <p class="couple-lead">Pick your round, swipe privately on your phone, and send one link on WhatsApp. Nothing is stored on any server — your picks live right inside the link.</p>
-
-        <div class="field-group">
-          <label for="partner-name-input">Your name (optional)</label>
-          <input id="partner-name-input" type="text" maxlength="24" placeholder="e.g. Mike" autocomplete="off">
-        </div>
-
-        <div class="field-group">
-          <label>Round length</label>
-          <div class="seg-row" id="round-size-group">
-            <button type="button" class="seg-btn active" data-size="10">10 dishes</button>
-            <button type="button" class="seg-btn" data-size="16">16 dishes</button>
-            <button type="button" class="seg-btn" data-size="24">24 dishes</button>
+        <div class="top-r">
+          <button class="iconbtn" type="button" data-bot="open" aria-label="Ask the kitchen bot"><svg><use href="#i-sparkle"/></svg></button>
+          <button class="iconbtn" type="button" data-open="s-settings" aria-label="Appearance and settings"><svg><use href="#i-tune"/></svg></button>
+          <div class="goal" role="img" aria-label="0 of 37 rejections">
+            <svg viewBox="0 0 56 56" aria-hidden="true"><circle class="track" cx="28" cy="28" r="25"/><circle class="fill" cx="28" cy="28" r="25"/></svg>
+            <span class="num"><span class="goalnum">0/37</span></span>
+            <span class="burst" aria-hidden="true"></span>
+            <span class="lab">rejections</span>
           </div>
         </div>
+      </header>
 
-        <button type="button" class="primary-btn full-btn" id="start-couple-btn">Start My Secret Round</button>
+      <div class="homegrid">
+        <!-- Dark obsidian hero: Dot's swipeable prompts. Built by app.js. -->
+        <div class="deck" id="home-deck" aria-label="Kitchen bot suggestions" aria-roledescription="carousel"></div>
+
+        <div class="pstack">
+          <article class="pcard" aria-labelledby="pc-fridge">
+            <span class="cluster" aria-hidden="true">
+              <img src="./assets/dishes/r_friedrice.jpg" alt="" decoding="async">
+              <img src="./assets/dishes/r_shak.jpg" alt="" decoding="async">
+              <img src="./assets/dishes/r_thighs.jpg" alt="" decoding="async">
+              <img src="./assets/dishes/r_plantain.jpg" alt="" decoding="async">
+            </span>
+            <div class="pc-mid">
+              <h2 id="pc-fridge">Snap your fridge</h2>
+              <p class="pc-meta"><svg><use href="#n-clock"/></svg><span>3 steps</span></p>
+            </div>
+            <div class="pc-acts">
+              <button class="pchip ic" type="button" data-fridge="open" aria-label="Snap your fridge"><svg><use href="#n-camera"/></svg></button>
+              <button class="pchip" type="button" data-fridge="sample">Sample</button>
+            </div>
+          </article>
+
+          <article class="pcard" aria-labelledby="pc-match">
+            <span class="orb" aria-hidden="true"><svg><use href="#n-users"/></svg></span>
+            <div class="pc-mid">
+              <h2 id="pc-match">Couple match</h2>
+              <p class="pc-meta"><svg><use href="#n-lock"/></svg><span>Secret · one link</span></p>
+            </div>
+            <div class="pc-acts">
+              <button class="pchip" type="button" data-go="match">Match</button>
+            </div>
+          </article>
+
+          <article class="pcard" aria-labelledby="pc-wheel">
+            <span class="orb alt" aria-hidden="true"><svg><use href="#n-wheel"/></svg></span>
+            <div class="pc-mid">
+              <h2 id="pc-wheel">Surprise me</h2>
+              <p class="pc-meta"><svg><use href="#n-clock"/></svg><span>1 spin · 8 dishes</span></p>
+            </div>
+            <div class="pc-acts">
+              <button class="pchip" type="button" data-go="wheel" data-spin>Spin</button>
+            </div>
+          </article>
+        </div>
       </div>
 
-      <div class="couple-card hidden" id="couple-share">
-        <span class="eyebrow emerald">ROUND COMPLETE</span>
-        <h2 id="couple-share-title">You approved 5 dishes.</h2>
-        <p class="couple-lead">Send this link to your partner. They won’t see what you picked until they finish swiping.</p>
+      <div class="group"><h2>Popular tonight</h2><button class="textbtn" type="button" data-go="swipe">Swipe them all</button></div>
+      <div class="prows" id="home-strip" aria-label="Popular dishes"></div>
 
-        <div class="share-link-box">
-          <input id="couple-link-output" type="text" readonly aria-label="Couple match link">
-          <button type="button" class="copy-inline-btn" id="copy-couple-link">Copy</button>
-        </div>
+      <footer class="foot">
+        <p><span class="word">Anything<i>.</i></span> Free and open source. Photos stay on your phone unless you scan, and scans are never stored.</p>
+        <p>Built by <a href="https://matsolutions.gy/" target="_blank" rel="noopener noreferrer">MAT Solutions</a> in Georgetown · <a href="https://github.com/Solarthis/anything-food-picker" target="_blank" rel="noopener noreferrer">Source (MIT)</a> · <a href="./CREDITS.md" target="_blank" rel="noopener">Photo credits</a></p>
+      </footer>
+    </section>
 
-        <div class="cta-stack">
-          <a id="wa-couple-link" class="primary-btn wa-btn full-btn" href="#" target="_blank" rel="noopener noreferrer">Send Challenge on WhatsApp</a>
-          <button type="button" class="secondary-btn full-btn" id="reset-couple-btn">Start a New Round</button>
+    <!-- SWIPE -->
+    <section class="view" id="v-swipe" data-view="swipe" aria-labelledby="swipe-title">
+      <header class="top">
+        <div class="top-l">
+          <p class="eyebrow">She said “anything.”</p>
+          <h1 class="hero" id="swipe-title">Swipe until it’s settled.</h1>
         </div>
+        <div class="top-r">
+          <div class="goal" role="img" aria-label="0 of 37 rejections">
+            <svg viewBox="0 0 56 56" aria-hidden="true"><circle class="track" cx="28" cy="28" r="25"/><circle class="fill" cx="28" cy="28" r="25"/></svg>
+            <span class="num"><span class="goalnum">0/37</span></span>
+            <span class="burst" aria-hidden="true"></span>
+            <span class="lab">rejections</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="banner" id="partner-banner" hidden>
+        <span class="face-slot" data-face></span>
+        <div><b id="partner-banner-title">Secret round</b><small id="partner-banner-sub">Swipe without seeing their picks.</small></div>
+        <button class="textbtn" type="button" id="exit-partner-btn">Exit</button>
       </div>
 
-      <div class="couple-card hidden" id="couple-results">
-        <span class="eyebrow emerald" id="couple-res-eyebrow">MUTUAL MATCHES</span>
-        <h2 id="couple-res-title">You two actually agreed!</h2>
-        <p class="couple-lead" id="couple-res-sub"></p>
-        <div class="match-list" id="couple-match-list"></div>
-        <div class="cta-stack">
-          <button type="button" class="primary-btn full-btn hidden" id="tiebreak-spin-btn">Tie-Break on Surprise Me Wheel</button>
-          <button type="button" class="secondary-btn full-btn" id="new-couple-from-res">Play Another Round</button>
+      <div class="swipegrid">
+        <div class="swipecol">
+          <div class="filters" id="filter-row">
+            <div class="chips scroll" role="group" aria-label="Food category">
+              <button type="button" class="chip on" data-cat="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-cat="guyanese" aria-pressed="false">Guyanese</button>
+              <button type="button" class="chip" data-cat="quick" aria-pressed="false">Quick</button>
+              <button type="button" class="chip" data-cat="datenight" aria-pressed="false">Date night</button>
+            </div>
+            <button type="button" class="iconbtn sm" data-open="s-add" aria-label="Add your own spot or dish"><svg><use href="#i-plus"/></svg></button>
+          </div>
+
+          <div class="card-stack" id="card-stack" aria-live="polite"></div>
+
+          <div class="dock" id="swipe-dock">
+            <button type="button" class="dbtn undo" id="btn-undo" aria-label="Undo last swipe (Z)" disabled><svg><use href="#i-undo"/></svg></button>
+            <button type="button" class="dbtn nope" id="btn-nope" aria-label="Nah, reject this dish (Left arrow)"><svg><use href="#i-close"/></svg><span>Nah</span></button>
+            <button type="button" class="dbtn yes" id="btn-yes" aria-label="Yes, pick this dish (Right arrow)"><svg><use href="#i-check"/></svg><span>Yes!</span></button>
+          </div>
+          <p class="ticker" id="status-ticker" aria-live="polite">She said “anything.” Let’s test that theory.</p>
+
+          <button type="button" class="tasterow" id="taste-row" data-open="s-taste">
+            <svg class="ic"><use href="#i-sparkle"/></svg>
+            <span><b>Your taste, live</b><small class="taste-explain">Every Nah and Yes teaches the deck what you mean by “anything.”</small></span>
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </button>
+        </div>
+
+        <aside class="tasteside" aria-label="Your taste, live">
+          <div class="tasteside-in">
+            <div class="tsh"><h2>Your taste, live</h2><button type="button" class="textbtn sm" data-reset-taste>Reset</button></div>
+            <p class="taste-explain">Every Nah and Yes teaches the deck what you mean by “anything.”</p>
+            <ul class="tbars" data-taste-bars></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- COUPLE MATCH -->
+    <section class="view" id="v-match" data-view="match" aria-labelledby="match-title">
+      <header class="top">
+        <div class="top-l">
+          <p class="eyebrow">Couple match</p>
+          <h1 class="hero" id="match-title">Both swipe in secret. Only shared picks show.</h1>
+        </div>
+      </header>
+
+      <div class="narrow">
+        <ol class="howto" aria-label="How it works">
+          <li><b>1</b><span>You swipe a round in secret</span></li>
+          <li><b>2</b><span>Send one link on WhatsApp</span></li>
+          <li><b>3</b><span>Only dishes you both want show</span></li>
+        </ol>
+
+        <div class="panel" id="couple-setup">
+          <h2>Start a secret round</h2>
+          <label class="lbl" for="partner-name-input">Your name <span class="muted">(optional)</span></label>
+          <input class="field" id="partner-name-input" type="text" maxlength="24" placeholder="So they know who sent it" autocomplete="off">
+          <span class="lbl" id="round-label">Round length</span>
+          <div class="chips" id="round-size-group" role="group" aria-labelledby="round-label">
+            <button type="button" class="chip on" data-size="10" aria-pressed="true">10 dishes</button>
+            <button type="button" class="chip" data-size="16" aria-pressed="false">16 dishes</button>
+            <button type="button" class="chip" data-size="24" aria-pressed="false">24 dishes</button>
+          </div>
+          <button type="button" class="btn pill" id="start-couple-btn"><svg><use href="#i-match"/></svg><span class="t">Start my secret round</span></button>
+          <p class="fine">Your picks travel inside the link. Nothing is stored on a server.</p>
+        </div>
+
+        <div class="panel" id="couple-share" hidden>
+          <p class="kick ok">Round complete</p>
+          <h2 id="couple-share-title">You approved 5 dishes.</h2>
+          <p class="sub">Send this link to your partner. They won’t see your picks until they finish swiping.</p>
+          <div class="sharebox">
+            <input class="field" id="couple-link-output" type="text" readonly aria-label="Couple match link">
+            <button type="button" class="btn ghost" id="copy-couple-link"><svg><use href="#i-link"/></svg><span class="t">Copy</span></button>
+          </div>
+          <a id="wa-couple-link" class="btn pill wa" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#i-wa"/></svg><span class="t">Send it on WhatsApp</span></a>
+          <button type="button" class="btn ghost pill" id="reset-couple-btn"><span class="t">Start a new round</span></button>
+        </div>
+
+        <div class="panel" id="couple-results" hidden>
+          <p class="kick ok" id="couple-res-eyebrow">Mutual matches</p>
+          <h2 id="couple-res-title">You two actually agreed.</h2>
+          <p class="sub" id="couple-res-sub"></p>
+          <div class="matchlist" id="couple-match-list"></div>
+          <button type="button" class="btn pill" id="tiebreak-spin-btn" hidden><svg><use href="#i-wheel"/></svg><span class="t">Settle it on the wheel</span></button>
+          <button type="button" class="btn ghost pill" id="new-couple-from-res"><span class="t">Play another round</span></button>
         </div>
       </div>
     </section>
 
-    <!-- MODE 3: SURPRISE ME WHEEL -->
-    <section id="view-wheel" class="view hidden" aria-label="Surprise Me Wheel">
-      <div class="wheel-wrap">
-        <div class="wheel-pointer" aria-hidden="true"></div>
-        <canvas id="wheel-canvas" width="680" height="680"></canvas>
-      </div>
-      <div class="wheel-controls">
-        <button type="button" class="primary-btn full-btn" id="spin-wheel-btn">Spin “Surprise Me”</button>
-        <p class="wheel-hint" id="wheel-hint">When she says “me nah know, surprise me nah” — let physics decide.</p>
+    <!-- WHEEL -->
+    <section class="view" id="v-wheel" data-view="wheel" aria-labelledby="wheel-title">
+      <header class="top">
+        <div class="top-l">
+          <p class="eyebrow">Surprise me</p>
+          <h1 class="hero" id="wheel-title">“Me nah know. Surprise me nah.”</h1>
+        </div>
+      </header>
+      <div class="wheelgrid">
+        <div class="wheelwrap">
+          <span class="wheel-pointer" aria-hidden="true"></span>
+          <canvas id="wheel-canvas" width="680" height="680" aria-label="Surprise me wheel" role="img"></canvas>
+        </div>
+        <div class="wheelside">
+          <p class="sub">Eight dishes from your filter, one spin. Veto it if you must; it still counts as a rejection.</p>
+          <div class="wacts">
+            <button type="button" class="btn pill" id="spin-wheel-btn"><svg><use href="#i-wheel"/></svg><span class="t">Spin the wheel</span></button>
+            <button type="button" class="btn ghost pill" id="reload-wheel-btn"><svg><use href="#i-shuffle"/></svg><span class="t">New eight</span></button>
+          </div>
+          <p class="wheel-hint" id="wheel-hint" aria-live="polite"></p>
+          <div class="wheel-strip" id="wheel-strip" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
-
-    <!-- Clean Open-Source Footer -->
-    <footer class="footer">
-      <p class="footer-trust">100% client-side · Zero API keys · Zero tracking</p>
-      <p class="footer-links">
-        Built by <a href="https://matsolutions.gy/" target="_blank" rel="noopener noreferrer">MAT Solutions</a> 🇬🇾 ·
-        <a href="https://github.com/Solarthis/anything-food-picker" target="_blank" rel="noopener noreferrer">Open Source (MIT)</a> ·
-        <a href="https://wa.me/5927103958?text=Hi%20MAT%20Solutions%2C%20I%20tried%20the%20Anything%20food%20app!" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      </p>
-    </footer>
   </div>
 
-  <!-- Winner Celebration Modal -->
-  <div class="modal-backdrop hidden" id="winner-modal" role="dialog" aria-modal="true" aria-labelledby="winner-title">
-    <div class="modal-card winner-card">
-      <span class="eyebrow emerald" id="winner-eyebrow">DINNER IS SETTLED</span>
-      <div class="winner-icon-wrap" id="winner-icon-wrap"></div>
-      <h2 id="winner-title">Fried Chicken &amp; Chips</h2>
-      <p class="winner-vibe" id="winner-vibe"></p>
-      <div class="winner-stat-pill" id="winner-stat">Decided after 0 rejections</div>
+  <!-- Floating obsidian dock. One spotlight beam slides to the active tab; Scan opens the fridge sheet from anywhere. -->
+  <nav class="bar" id="bar" aria-label="Main">
+    <span class="nav-spotlight" id="spot" aria-hidden="true"></span>
+    <button class="tab on" type="button" data-go="home" data-tab="home" aria-current="page" aria-label="Home" title="Home"><svg><use href="#n-home"/></svg></button>
+    <button class="tab" type="button" data-go="swipe" data-tab="swipe" aria-label="Swipe" title="Swipe"><svg><use href="#n-heart"/></svg></button>
+    <button class="tab" type="button" data-fridge="open" data-tab="scan" aria-label="Scan your fridge" title="Scan your fridge"><svg><use href="#n-plus"/></svg></button>
+    <button class="tab" type="button" data-go="match" data-tab="match" aria-label="Couple match" title="Couple match"><svg><use href="#n-users"/></svg></button>
+    <button class="tab" type="button" data-go="wheel" data-tab="wheel" aria-label="Surprise me wheel" title="Surprise me wheel"><svg><use href="#n-wheel"/></svg></button>
+  </nav>
 
-      <div class="cta-stack">
-        <a id="winner-maps-link" class="primary-btn full-btn" href="#" target="_blank" rel="noopener noreferrer">Find Nearby on Google Maps</a>
-        <a id="winner-wa-link" class="secondary-btn wa-outline full-btn" href="#" target="_blank" rel="noopener noreferrer">Send Verdict on WhatsApp</a>
-        <div class="winner-sub-actions">
-          <button type="button" class="ghost-btn" id="winner-veto-btn">Actually, Nah (Veto)</button>
-          <button type="button" class="ghost-btn" id="winner-close-btn">Keep Swiping</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="ok"><svg><use href="#i-check"/></svg></span><span id="toastt"></span></div>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- KITCHEN BOT -->
+  <form class="sheet" id="s-bot" aria-labelledby="bot-title" novalidate>
+    <div class="grab"></div>
+    <div class="aih">
+      <span class="face-slot lg" id="bot-face" data-face></span>
+      <div><h2 id="bot-title">Kitchen bot</h2><p class="sub">I’m Dot. Tell me what you’re craving or what’s in the fridge.</p></div>
+      <button type="button" class="x" data-close aria-label="Close kitchen bot"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="chat" id="bot-log" aria-live="polite"></div>
+    <div class="chips starters" id="bot-chips">
+      <button type="button" class="chip" data-ask="15-min Guyanese dinner"><svg><use href="#i-bolt"/></svg>15-min Guyanese dinner</button>
+      <button type="button" class="chip" data-ask="She rejected chicken & fish"><svg><use href="#i-close"/></svg>She rejected chicken &amp; fish</button>
+      <button type="button" class="chip" data-ask="What can I cook with my fridge?"><svg><use href="#i-camera"/></svg>What can I cook with my fridge?</button>
+    </div>
+    <div class="askrow">
+      <label class="vh" for="bot-input">Ask the kitchen bot</label>
+      <input class="field pillf" id="bot-input" type="text" maxlength="260" placeholder="Ask about dinner…" autocomplete="off" enterkeyhint="send">
+      <button class="send" type="submit" id="bot-send" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+    </div>
+    <p class="fine">Food talk only. Dot runs on Claude Haiku 5.5 when online, and a pocket recipe brain when not.</p>
+  </form>
+
+  <!-- FRIDGE TO FEAST: three steps -->
+  <section class="sheet wide" id="s-fridge" aria-labelledby="fridge-title">
+    <div class="grab"></div>
+    <div class="shead">
+      <h2 id="fridge-title">Fridge to feast</h2>
+      <button type="button" class="x" data-close aria-label="Close fridge scan"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <ol class="stepper" id="fridge-stepper" aria-label="Progress">
+      <li data-step="1" class="on"><b>1</b><span>Snap</span></li>
+      <li data-step="2"><b>2</b><span>Scan</span></li>
+      <li data-step="3"><b>3</b><span>Pick &amp; cook</span></li>
+    </ol>
+
+    <div class="fpanel on" id="fp-snap" data-panel="1">
+      <label class="dropzone" id="dropzone" for="photo-input">
+        <input id="photo-input" class="vh" type="file" accept="image/*" multiple>
+        <span class="dz-ic"><svg><use href="#i-image"/></svg></span>
+        <b>Add 1–4 photos</b>
+        <small>Fridge, freezer, pantry or counter. Resized on your phone first.</small>
+      </label>
+      <div class="thumbs" id="thumbs" aria-live="polite"></div>
+      <div class="snaprow">
+        <label class="btn ghost pill" for="camera-input"><input id="camera-input" class="vh" type="file" accept="image/*" capture="environment"><svg><use href="#i-camera"/></svg><span class="t">Take a photo</span></label>
+        <span class="count" id="photo-count">0 of 4</span>
+      </div>
+      <span class="lbl" id="mood-label">Mood <span class="muted">(optional)</span></span>
+      <div class="chips scroll" id="mood-group" role="group" aria-labelledby="mood-label">
+        <button type="button" class="chip on" data-mood="anything" aria-pressed="true">Anything</button>
+        <button type="button" class="chip" data-mood="under-20" aria-pressed="false">Under 20 min</button>
+        <button type="button" class="chip" data-mood="guyanese" aria-pressed="false">Guyanese</button>
+        <button type="button" class="chip" data-mood="comfort" aria-pressed="false">Comfort</button>
+        <button type="button" class="chip" data-mood="light" aria-pressed="false">Light</button>
+      </div>
+      <span class="lbl" id="quality-label">Planner</span>
+      <div class="seg full" id="quality-group" role="group" aria-labelledby="quality-label">
+        <button type="button" data-quality="fast" aria-pressed="true"><svg><use href="#i-bolt"/></svg>Fast · Haiku 5.5</button>
+        <button type="button" data-quality="chef" aria-pressed="false"><svg><use href="#i-sparkle"/></svg>Chef · Sonnet 5.5</button>
+      </div>
+      <div class="sacts">
+        <button type="button" class="btn pill" id="scan-btn" disabled><span class="t">Scan my fridge</span><svg><use href="#i-chev"/></svg></button>
+        <button type="button" class="btn ghost pill" id="sample-btn"><svg><use href="#i-sparkle"/></svg><span class="t">Sample fridge</span></button>
+      </div>
+    </div>
+
+    <div class="fpanel" id="fp-scan" data-panel="2">
+      <div class="scanhead">
+        <span class="face-slot lg" id="scan-face" data-face></span>
+        <div><b id="scan-head">Dot is reading your fridge…</b><small id="scan-sub">Three agents, one after another.</small></div>
+      </div>
+      <ol class="rail" id="scan-rail" aria-label="Scan progress">
+        <li class="rail-step" data-stage="vision"><span class="rail-num"><svg><use href="#i-camera"/></svg></span><div class="rail-copy"><strong>Vision</strong><span class="rail-detail" data-default="Reads every photo you add">Reads every photo you add</span></div><span class="rail-bar" aria-hidden="true"><span></span></span></li>
+        <li class="rail-step" data-stage="ledger"><span class="rail-num"><svg><use href="#i-tune"/></svg></span><div class="rail-copy"><strong>Ledger</strong><span class="rail-detail" data-default="Tags each visible item">Tags each visible item</span></div><span class="rail-bar" aria-hidden="true"><span></span></span></li>
+        <li class="rail-step" data-stage="craft"><span class="rail-num"><svg><use href="#i-sparkle"/></svg></span><div class="rail-copy"><strong>Meals</strong><span class="rail-detail" data-default="Matches recipes and plated photos">Matches recipes and plated photos</span></div><span class="rail-bar" aria-hidden="true"><span></span></span></li>
+      </ol>
+      <div class="notice" id="scan-notice" role="status" hidden>
+        <p id="scan-notice-text"></p>
+        <div class="nacts">
+          <button type="button" class="btn pill" id="demo-scan-btn"><svg><use href="#i-sparkle"/></svg><span class="t">Use the sample fridge</span></button>
+          <button type="button" class="btn ghost pill" data-fstep="1"><span class="t">Back to photos</span></button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Add Custom Dish Modal -->
-  <div class="modal-backdrop hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="add-modal-title">Add your local spot or dish</h2>
-        <button type="button" class="close-x" id="close-add-btn" aria-label="Close">×</button>
+    <div class="fpanel" id="fp-cook" data-panel="3">
+      <div class="ledger">
+        <div class="ledger-head">
+          <div><b>What we spotted</b><small id="scan-summary"></small></div>
+          <span class="source" id="scan-source"></span>
+        </div>
+        <ul class="ings" id="ing-list" aria-label="Ingredients"></ul>
+        <form class="ing-add" id="ing-add-form" autocomplete="off">
+          <label class="vh" for="ing-add-input">Add an ingredient</label>
+          <input class="field" id="ing-add-input" type="text" maxlength="40" placeholder="+ Add, like cassava">
+          <button type="submit" class="btn ghost" aria-label="Add ingredient"><svg><use href="#i-plus"/></svg><span class="t">Add</span></button>
+          <button type="button" class="btn" id="replan-btn"><svg><use href="#i-replay"/></svg><span class="t">Re-plan</span></button>
+        </form>
       </div>
-      <form id="add-dish-form">
-        <div class="field-group">
-          <label for="custom-name">Dish or Restaurant</label>
-          <input id="custom-name" type="text" maxlength="44" required placeholder="e.g. Royal Castle, New Thriving, Church’s">
-        </div>
-        <div class="field-group">
-          <label for="custom-vibe">Short note (optional)</label>
-          <input id="custom-vibe" type="text" maxlength="80" placeholder="e.g. Spicy chicken & biscuit, zero debate">
-        </div>
-        <div class="field-group">
-          <label for="custom-cat">Category</label>
-          <select id="custom-cat">
-            <option value="guyanese">Guyanese Classic</option>
-            <option value="quick">Quick &amp; Comfort</option>
-            <option value="datenight">Date Night</option>
-          </select>
-        </div>
-        <button type="submit" class="primary-btn full-btn">Add to Deck</button>
-      </form>
-      <div id="custom-list-wrap" class="custom-list-wrap hidden">
-        <p class="custom-list-head">Your saved dishes (stored only on this device)</p>
-        <ul id="custom-list" class="custom-list"></ul>
+      <h3 class="mealsh" id="meals-title">Meals you can cook tonight</h3>
+      <div class="card-stack meal" id="meal-stack" aria-live="polite"></div>
+      <div class="dock" id="meal-dock">
+        <button type="button" class="dbtn nope" id="meal-skip" aria-label="Skip this meal"><svg><use href="#i-close"/></svg><span>Skip</span></button>
+        <button type="button" class="dbtn yes" id="meal-cook" aria-label="Cook this meal"><svg><use href="#i-check"/></svg><span>Cook this</span></button>
+      </div>
+      <div class="mealrows" id="meal-list" aria-label="All meals"></div>
+      <button type="button" class="textbtn center" data-fstep="1"><svg><use href="#i-back"/></svg>Scan another fridge</button>
+    </div>
+  </section>
+
+  <!-- RECIPE -->
+  <section class="sheet wide recipe" id="s-recipe" aria-labelledby="recipe-title">
+    <div class="rphoto" id="recipe-photo"></div>
+    <button type="button" class="x onphoto" data-close aria-label="Close recipe"><svg><use href="#i-close"/></svg></button>
+    <div class="rbody">
+      <p class="kick" id="recipe-tag"></p>
+      <h2 id="recipe-title"></h2>
+      <p class="sub" id="recipe-vibe"></p>
+      <dl class="rmeta">
+        <div><dt>Cook time</dt><dd id="recipe-time"></dd></div>
+        <div><dt>Difficulty</dt><dd id="recipe-diff"></dd></div>
+        <div><dt>Steps done</dt><dd id="recipe-progress">0 of 0</dd></div>
+      </dl>
+      <div class="rings">
+        <div><h3>From your fridge</h3><ul class="tags ok" id="recipe-matched"></ul></div>
+        <div><h3>Pantry staples</h3><ul class="tags" id="recipe-pantry"></ul></div>
+        <div id="recipe-missing-wrap" hidden><h3>You’d still need</h3><ul class="tags warn" id="recipe-missing"></ul></div>
+      </div>
+      <h3>Method</h3>
+      <ol class="rsteps" id="recipe-steps"></ol>
+      <button type="button" class="btn pill lock" id="recipe-lock-btn"><span class="t">Lock this for dinner</span><svg><use href="#i-check"/></svg></button>
+    </div>
+    <div class="timer-pill" id="timer-pill" role="timer" aria-live="off" hidden>
+      <svg><use href="#i-clock"/></svg><span id="timer-label">Step 2</span><strong id="timer-clock">00:00</strong>
+      <button type="button" class="textbtn" id="timer-stop">Stop</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="sheet" id="s-settings" aria-labelledby="settings-title">
+    <div class="grab"></div>
+    <div class="shead"><h2 id="settings-title">Settings</h2><button type="button" class="x" data-close aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
+    <div class="theme">
+      <span>Appearance</span>
+      <div class="seg" role="group" aria-label="Appearance">
+        <button type="button" data-theme-pick="light" aria-pressed="false"><svg><use href="#i-sun"/></svg>Light</button>
+        <button type="button" data-theme-pick="dark" aria-pressed="false"><svg><use href="#i-moon"/></svg>Dark</button>
+        <button type="button" data-theme-pick="auto" aria-pressed="true"><svg><use href="#i-auto"/></svg>Auto</button>
       </div>
     </div>
+    <div class="opts">
+      <button type="button" class="opt" data-open="s-account"><svg><use href="#n-users"/></svg><span><b>Profile &amp; saved dates</b><small id="account-sub">Optional · no sign-in needed</small></span></button>
+      <button type="button" class="opt" data-open="s-taste"><svg><use href="#i-sparkle"/></svg><span><b>Your taste, live</b><small>What the swipe deck has learned</small></span></button>
+      <button type="button" class="opt" data-open="s-add"><svg><use href="#i-store"/></svg><span><b>Your spots</b><small>Add a local restaurant or dish to the deck</small></span></button>
+      <button type="button" class="opt" id="replay-welcome"><svg><use href="#i-replay"/></svg><span><b>Replay the welcome</b><small>See the intro again</small></span></button>
+    </div>
+    <p class="fine">Free and open source by MAT Solutions, Georgetown. Dish photos from Wikimedia Commons contributors; see <a href="./CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.</p>
+  </section>
+
+  <!-- OPTIONAL PROFILE & SAVED DATES (no forced sign-in; local + portable sync code) -->
+  <section class="sheet" id="s-account" aria-labelledby="account-title">
+    <div class="grab"></div>
+    <div class="shead"><h2 id="account-title">Profile &amp; saved dates</h2><button type="button" class="x" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <p class="sub">Sign-in is completely optional. Add a name to personalize your Dinner Passes, keep past dinner nights, or move your taste profile to another phone with a backup code.</p>
+    <form class="profile-form" id="profile-form" novalidate>
+      <label class="lbl" for="profile-name">Your name or couple name <span class="muted">(optional)</span></label>
+      <div class="sync-row">
+        <input class="field" id="profile-name" type="text" maxlength="28" placeholder="e.g. Michael &amp; Sarah">
+        <button type="submit" class="btn pill sm"><span class="t">Save</span></button>
+      </div>
+    </form>
+    <div class="dates-block">
+      <div class="dates-head">
+        <span class="lbl">Saved dinner nights</span>
+        <button type="button" class="textbtn sm" id="clear-dates-btn" hidden>Clear all</button>
+      </div>
+      <p class="fine" id="dates-empty">Every Dinner Pass you lock gets saved here automatically on this device.</p>
+      <ul class="dates-list" id="saved-dates-list"></ul>
+    </div>
+    <div class="sync-block">
+      <span class="lbl">Move to another phone <span class="muted">(optional backup code)</span></span>
+      <div class="sync-actions">
+        <button type="button" class="btn ghost pill sm" id="copy-sync-btn"><svg><use href="#i-link"/></svg><span class="t">Copy backup code</span></button>
+      </div>
+      <div class="sync-row">
+        <input class="field" id="sync-code-input" type="text" maxlength="6000" placeholder="Paste ANY1-... backup code">
+        <button type="button" class="btn ghost pill sm" id="restore-sync-btn"><span class="t">Restore</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASTE -->
+  <section class="sheet" id="s-taste" aria-labelledby="taste-title">
+    <div class="grab"></div>
+    <div class="shead"><h2 id="taste-title">Your taste, live</h2><button type="button" class="x" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <p class="sub taste-explain">Every Nah and Yes teaches the deck what you mean by “anything.”</p>
+    <ul class="tbars" data-taste-bars></ul>
+    <button type="button" class="btn ghost pill" data-reset-taste><svg><use href="#i-replay"/></svg><span class="t">Reset my taste</span></button>
+  </section>
+
+  <!-- ADD A SPOT -->
+  <form class="sheet" id="s-add" aria-labelledby="add-title" novalidate>
+    <div class="grab"></div>
+    <div class="shead"><h2 id="add-title">Add your local spot</h2><button type="button" class="x" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <label class="lbl" for="custom-name">Dish or restaurant</label>
+    <input class="field" id="custom-name" type="text" maxlength="44" required placeholder="Your usual chicken spot">
+    <label class="lbl" for="custom-vibe">Short note <span class="muted">(optional)</span></label>
+    <input class="field" id="custom-vibe" type="text" maxlength="80" placeholder="Spicy chicken and biscuit, zero debate">
+    <span class="lbl" id="cat-label">Category</span>
+    <div class="chips" id="custom-cat" role="group" aria-labelledby="cat-label">
+      <button type="button" class="chip on" data-cat-pick="guyanese" aria-pressed="true">Guyanese classic</button>
+      <button type="button" class="chip" data-cat-pick="quick" aria-pressed="false">Quick &amp; comfort</button>
+      <button type="button" class="chip" data-cat-pick="datenight" aria-pressed="false">Date night</button>
+    </div>
+    <button type="submit" class="btn pill"><svg><use href="#i-plus"/></svg><span class="t">Add to my deck</span></button>
+    <div id="custom-list-wrap" hidden>
+      <span class="lbl">Saved on this phone</span>
+      <ul class="customs" id="custom-list"></ul>
+    </div>
+  </form>
+
+  <!-- THE BIG WIN: a circular wipe from the button, a Dinner Pass rises, the stamp slams down, confetti. -->
+  <div class="party" id="party" role="dialog" aria-modal="true" aria-labelledby="party-title" aria-hidden="true">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="pass" id="pass">
+      <div class="pass-top"><span class="pass-word">Anything<i>.</i></span><span class="pass-kind">Dinner pass</span></div>
+      <div class="pass-mid">
+        <span class="pass-thumb" id="pass-thumb"></span>
+        <div class="pass-name"><b id="pass-dish">Dinner</b><span id="pass-meta">Settled</span></div>
+      </div>
+      <div class="pass-foot">
+        <span>Locked on<b id="pass-date"></b></span>
+        <span>Rejections<b class="num" id="pass-rej">0</b></span>
+      </div>
+      <div class="stamp" aria-hidden="true"><svg><use href="#i-check"/></svg><span>Dinner locked</span></div>
+    </div>
+    <h2 id="party-title">Dinner is settled.</h2>
+    <p id="party-sub">She can’t say “anything” now.</p>
+    <div class="pacts">
+      <a class="pact" id="party-maps" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#i-pin"/></svg><span>Find nearby on Maps</span></a>
+      <a class="pact wa" id="party-wa" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#i-wa"/></svg><span>Share on WhatsApp</span></a>
+      <button type="button" class="pact" id="party-save"><svg><use href="#i-download"/></svg><span>Save Pass PNG</span></button>
+    </div>
+    <button type="button" class="btn pill" id="party-done"><span class="t">Done</span></button>
+    <button type="button" class="textbtn" id="party-veto">Actually, nah (veto)</button>
   </div>
 
-  <!-- Milestone Toast (e.g., 37 Rejections!) -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-
-  <script type="module" src="./app.js"></script>
+  <!-- WELCOME: shown once. Our food photos drift on a tilt and melt through a progressive blur into deep Bordeaux. -->
+  <div class="welcome" id="welcome" hidden>
+    <div class="wl-art" id="wl-art" aria-hidden="true"></div>
+    <div class="wl-blur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wl-copy">
+      <p class="wl-word">Anything<i>.</i> <small>by MAT Solutions</small></p>
+      <h1>She said <span>“anything.”</span></h1>
+      <p>Snap your fridge, swipe, or ask the kitchen bot. Dinner settled in three taps.</p>
+      <button type="button" class="btn pill wl-go" id="wl-go"><span class="t">Let’s eat</span></button>
+      <small class="wl-fine">Free · open source · no sign-up</small>
+    </div>
+  </div>
+</div>
 </body>
 </html>
