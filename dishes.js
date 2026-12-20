@@ -558,7 +558,7 @@ const FLAVORS = {
 
 export const DISHES = BASE_DISHES.map((d) => ({
   ...d,
-  photo: `./assets/dishes/${d.id}.jpg`,
+  photo: `./assets/dishes/${d.id}.jpg?v=3.1`,
   flavors: (FLAVORS[d.id] || 'comfort').split(' ')
 }));
 

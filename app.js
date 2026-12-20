@@ -521,7 +521,7 @@ const FINAL_NOTE = {
 };
 
 function avatarStack(note) {
-  const srcs = note.avatarSrc || (note.avatars || []).map((id) => `./assets/dishes/${id}.jpg`);
+  const srcs = note.avatarSrc || (note.avatars || []).map((id) => `./assets/dishes/${id}.jpg?v=3.1`);
   return el('span', { className: 'avs', attrs: { 'aria-hidden': 'true' } }, srcs.map((src) => {
     const img = el('img', { attrs: { src, alt: '', decoding: 'async', loading: 'lazy' } });
     img.addEventListener('error', () => img.remove(), { once: true });

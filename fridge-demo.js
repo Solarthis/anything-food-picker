@@ -219,7 +219,7 @@ export function planLocalMeals(ingredients, mood = 'anything', dislikedTags = []
     missing: missing.map((n) => NEED_LABELS[n] || n),
     flavorTags: r.flavorTags,
     steps: r.steps,
-    photoUrl: `./assets/dishes/${r.id}.jpg`,
+    photoUrl: `./assets/dishes/${r.id}.jpg?v=3.1`,
     maps: `${r.name} recipe`
   }));
 }
